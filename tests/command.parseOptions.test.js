@@ -1,11 +1,6 @@
-import * as childProcess from 'child_process';
 import * as commander from '../index.js';
-import * as path from 'path';
-import * as util from 'util';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-
-const execFileAsync = util.promisify(childProcess.execFile);
 
 // Combination of parse and parseOptions tests which are more about details
 // than high level behaviours which are tested elsewhere.
@@ -34,23 +29,6 @@ describe('parsing regression tests', () => {
     const program = createProgram1032();
     program.parse(['node', 'test.js', 'doit', '--better', 'myid']);
     assert(program.args.length > 0);
-  });
-
-  // https://github.com/tj/commander.js/issues/508
-  test('when arguments to executable include option flags then argument order preserved', async () => {
-    const pm = path.join(import.meta.dirname, 'fixtures/pm');
-    const { stdout } = await execFileAsync('node', [
-      pm,
-      'echo',
-      '1',
-      '2',
-      '--dry-run',
-      '3',
-      '4',
-      '5',
-      '6',
-    ]);
-    assert.equal(stdout, '["1","2","--dry-run","3","4","5","6"]\n');
   });
 });
 

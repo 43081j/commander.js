@@ -2,7 +2,6 @@ import * as commander from '../index.js';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-// Running alias commands is tested in command.executableSubcommand.lookup.test.js
 // Test various other behaviours for .alias
 
 describe('Command aliases using .alias() and .aliases()', () => {
@@ -73,13 +72,6 @@ describe('Command aliases using .alias() and .aliases()', () => {
     const aliases = ['a', 'b'];
     program.aliases(aliases);
     assert.deepEqual(program.aliases(), aliases);
-  });
-
-  test('when set alias on executable then can get alias', () => {
-    const program = new commander.Command();
-    const alias = 'abcde';
-    program.command('external', 'external command').alias(alias);
-    assert.equal(program.commands[0].alias(), alias);
   });
 });
 

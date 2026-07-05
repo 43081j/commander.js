@@ -37,11 +37,10 @@ describe('Help.longestSubcommandTermLength()', () => {
   test('when multiple commands then returns longest length', () => {
     const longestCommandName = 'alphabet-soup <longer_than_help>';
     const program = new commander.Command();
-    program
-      .addHelpCommand(false)
-      .command('before', 'desc')
-      .command(longestCommandName, 'desc')
-      .command('after', 'desc');
+    program.addHelpCommand(false);
+    program.command('before');
+    program.command(longestCommandName);
+    program.command('after');
     const helper = new commander.Help();
     assert.equal(
       helper.longestSubcommandTermLength(program, helper),

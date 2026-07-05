@@ -1,4 +1,3 @@
-import * as path from 'path';
 import * as commander from '../index.js';
 import { createTestCommand } from './testHelpers.js';
 import { test, describe } from 'node:test';
@@ -372,24 +371,5 @@ describe('Option.conflicts()', () => {
     }
     assert.notEqual(exception, undefined);
     assert.equal(exception.code, 'commander.helpDisplayed');
-  });
-
-  test('when conflict on program calling external subcommand then throw conflict', (t) => {
-    const { program } = makeProgram(t);
-    let exception;
-
-    program
-      .addOption(new commander.Option('--black'))
-      .addOption(new commander.Option('--white').conflicts('black'));
-    const pm = path.join(import.meta.dirname, './fixtures/pm');
-    program.command('ext', 'external command', { executableFile: pm });
-
-    try {
-      program.parse('--white --black ext'.split(' '), { from: 'user' });
-    } catch (err) {
-      exception = err;
-    }
-    assert.notEqual(exception, undefined);
-    assert.equal(exception.code, 'commander.conflictingOption');
   });
 });

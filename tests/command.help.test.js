@@ -95,14 +95,14 @@ Commands:
 
   test('when command sets deprecated noHelp then not displayed in helpInformation', () => {
     const program = new commander.Command();
-    program.command('secret', 'secret description', { noHelp: true });
+    program.command('secret', { noHelp: true });
     const helpInformation = program.helpInformation();
     assert(!helpInformation.includes('secret'));
   });
 
   test('when command sets hidden then not displayed in helpInformation', () => {
     const program = new commander.Command();
-    program.command('secret', 'secret description', { hidden: true });
+    program.command('secret', { hidden: true });
     const helpInformation = program.helpInformation();
     assert(!helpInformation.includes('secret'));
   });

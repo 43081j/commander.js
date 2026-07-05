@@ -6,12 +6,6 @@ import assert from 'node:assert/strict';
 // parse and parseAsync are tested in command.parse.test.js
 
 describe('Command methods that should return this for chaining', () => {
-  test('when call .command() with description for stand-alone executable then returns this', () => {
-    const program = new Command();
-    const result = program.command('foo', 'foo description');
-    assert.equal(result, program);
-  });
-
   test('when call .addCommand() then returns this', () => {
     const program = new Command();
     const result = program.addCommand(new Command('name'));

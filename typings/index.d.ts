@@ -421,29 +421,6 @@ export class Command {
     nameAndArgs: string,
     opts?: CommandOptions,
   ): ReturnType<this['createCommand']>;
-  /**
-   * Define a command, implemented in a separate executable file.
-   *
-   * @remarks
-   * The command description is supplied as the second parameter to `.command`.
-   *
-   * @example
-   * ```ts
-   *  program
-   *    .command('start <service>', 'start named service')
-   *    .command('stop [service]', 'stop named service, or all if no name supplied');
-   * ```
-   *
-   * @param nameAndArgs - command name and arguments, args are  `<required>` or `[optional]` and last may also be `variadic...`
-   * @param description - description of executable command
-   * @param opts - configuration options
-   * @returns `this` command for chaining
-   */
-  command(
-    nameAndArgs: string,
-    description: string,
-    opts?: ExecutableCommandOptions,
-  ): this;
 
   /**
    * Factory routine to create a new unattached command.
@@ -972,24 +949,6 @@ export class Command {
   nameFromFilename(filename: string): this;
 
   /**
-   * Set the directory for searching for executable subcommands of this command.
-   *
-   * @example
-   * ```ts
-   * program.executableDir(import.meta.dirname);
-   * // or
-   * program.executableDir('subcommands');
-   * ```
-   *
-   * @returns `this` command for chaining
-   */
-  executableDir(path: string): this;
-  /**
-   * Get the executable search directory.
-   */
-  executableDir(): string | null;
-
-  /**
    * Set the help group heading for this subcommand in parent command's help.
    *
    * @returns `this` command for chaining
@@ -1096,9 +1055,6 @@ export interface CommandOptions {
   isDefault?: boolean;
   /** @deprecated since v7, replaced by hidden */
   noHelp?: boolean;
-}
-export interface ExecutableCommandOptions extends CommandOptions {
-  executableFile?: string;
 }
 
 export interface ParseOptionsResult {

@@ -24,10 +24,8 @@ describe('Help.visibleCommands()', () => {
 
   test('when commands hidden then not visible', () => {
     const program = new commander.Command();
-    program
-      .command('visible', 'desc')
-      .command('invisible-executable', 'desc', { hidden: true });
-    program.command('invisible-action', { hidden: true });
+    program.command('visible');
+    program.command('invisible', { hidden: true });
     const helper = new commander.Help();
     const visibleCommandNames = helper
       .visibleCommands(program)

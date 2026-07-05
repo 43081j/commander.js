@@ -50,15 +50,6 @@ expectType<commander.Command>(program.command('action'));
 expectType<commander.Command>(
   program.command('action', { isDefault: true, hidden: true, noHelp: true }),
 );
-expectType<commander.Command>(program.command('exec', 'exec description'));
-expectType<commander.Command>(
-  program.command('exec', 'exec description', {
-    isDefault: true,
-    hidden: true,
-    noHelp: true,
-    executableFile: 'foo',
-  }),
-);
 
 // addCommand
 expectType<commander.Command>(program.addCommand(new commander.Command('abc')));
@@ -109,10 +100,8 @@ expectType<commander.Command>(
 );
 expectType<commander.Command>(
   program.exitOverride((err): void => {
-    if (err.code !== 'commander.executeSubCommandAsync') {
+    if (err.code !== 'commander.help') {
       throw err;
-    } else {
-      // Async callback from spawn events, not useful to throw.
     }
   }),
 );
@@ -445,10 +434,6 @@ expectType<string>(program.optionsGroup());
 
 // nameFromFilename
 expectType<commander.Command>(program.nameFromFilename(import.meta.filename));
-
-// executableDir
-expectType<commander.Command>(program.executableDir(import.meta.dirname));
-expectType<string | null>(program.executableDir());
 
 // outputHelp
 expectType<void>(program.outputHelp());

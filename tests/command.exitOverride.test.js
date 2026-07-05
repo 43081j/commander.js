@@ -1,5 +1,4 @@
 import * as commander from '../index.js';
-import * as path from 'path';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -224,10 +223,10 @@ describe('Command.exitOverride', () => {
     );
   });
 
-  test('when executable subcommand and no command specified then throw CommanderError', (t) => {
-    const stderrSpy = t.mock.method(process.stderr, 'write', () => {});
+  test('when subcommand and no command specified then throw CommanderError', (t) => {
+    t.mock.method(process.stderr, 'write', () => {});
     const program = new commander.Command();
-    program.exitOverride().command('compress', 'compress description');
+    program.exitOverride().command('compress');
 
     let caughtErr;
     try {
@@ -253,25 +252,6 @@ describe('Command.exitOverride', () => {
     }
 
     expectCommanderError(caughtErr, 0, 'commander.version', myVersion);
-  });
-
-  test('when executableSubcommand succeeds then call exitOverride', async () => {
-    const pm = path.join(import.meta.dirname, 'fixtures/pm');
-    const program = new commander.Command();
-    await new Promise((resolve) => {
-      program
-        .exitOverride((err) => {
-          expectCommanderError(
-            err,
-            0,
-            'commander.executeSubCommandAsync',
-            '(close)',
-          );
-          resolve();
-        })
-        .command('silent', 'description');
-      program.parse(['node', pm, 'silent']);
-    });
   });
 
   test('when mandatory program option missing then throw CommanderError', (t) => {

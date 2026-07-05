@@ -8,10 +8,9 @@ import assert from 'node:assert/strict';
 describe('Help.configureHelp({ sortSubcommands: true })', () => {
   test('when unsorted then commands in order added', () => {
     const program = new commander.Command();
-    program
-      .command('ccc', 'desc')
-      .command('aaa', 'desc')
-      .command('bbb', 'desc');
+    program.command('ccc');
+    program.command('aaa');
+    program.command('bbb');
     const helper = program.createHelp();
     const visibleCommandNames = helper
       .visibleCommands(program)
@@ -21,11 +20,10 @@ describe('Help.configureHelp({ sortSubcommands: true })', () => {
 
   test('when sortSubcommands:true then commands sorted', () => {
     const program = new commander.Command();
-    program
-      .configureHelp({ sortSubcommands: true })
-      .command('ccc', 'desc')
-      .command('aaa', 'desc')
-      .command('bbb', 'desc');
+    program.configureHelp({ sortSubcommands: true });
+    program.command('ccc');
+    program.command('aaa');
+    program.command('bbb');
     const helper = program.createHelp();
     const visibleCommandNames = helper
       .visibleCommands(program)

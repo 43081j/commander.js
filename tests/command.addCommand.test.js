@@ -49,13 +49,4 @@ describe('Command.addCommand()', () => {
       program.addCommand(cmd);
     });
   });
-
-  test('when executable command with custom executableFile passed to .addCommand then ok', () => {
-    const program = new commander.Command();
-    const cmd = new commander.Command('sub');
-    cmd.command('exec', 'exec description', { executableFile: 'custom' });
-    assert.doesNotThrow(() => {
-      program.addCommand(cmd);
-    });
-  });
 });

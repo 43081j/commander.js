@@ -27,7 +27,6 @@
       - [其他参数配置](#%E5%85%B6%E4%BB%96%E5%8F%82%E6%95%B0%E9%85%8D%E7%BD%AE)
       - [自定义参数处理](#%E8%87%AA%E5%AE%9A%E4%B9%89%E5%8F%82%E6%95%B0%E5%A4%84%E7%90%86)
     - [处理函数](#%E5%A4%84%E7%90%86%E5%87%BD%E6%95%B0)
-    - [独立的可执行（子）命令](#%E7%8B%AC%E7%AB%8B%E7%9A%84%E5%8F%AF%E6%89%A7%E8%A1%8C%EF%BC%88%E5%AD%90%EF%BC%89%E5%91%BD%E4%BB%A4)
     - [生命周期钩子](#%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E9%92%A9%E5%AD%90)
   - [自动化帮助信息](#%e8%87%aa%e5%8a%a8%e5%8c%96%e5%b8%ae%e5%8a%a9%e4%bf%a1%e6%81%af)
     - [自定义帮助](#%e8%87%aa%e5%ae%9a%e4%b9%89%e5%b8%ae%e5%8a%a9)
@@ -44,10 +43,7 @@
     - [.parse() 和 .parseAsync()](#parse-%e5%92%8c-parseasync)
     - [解析配置](#%E8%A7%A3%E6%9E%90%E9%85%8D%E7%BD%AE)
     - [作为属性的遗留选项](#%E4%BD%9C%E4%B8%BA%E5%B1%9E%E6%80%A7%E7%9A%84%E9%81%97%E7%95%99%E9%80%89%E9%A1%B9)
-    - [TypeScript](#typescript)
     - [createCommand()](#createCommand)
-    - [Node 选项，如 --harmony](#node-%E9%80%89%E9%A1%B9%EF%BC%8C%E5%A6%82---harmony)
-    - [调试子命令](#%e8%b0%83%e8%af%95%e5%ad%90%e5%91%bd%e4%bb%a4)
     - [显示错误](#%E6%98%BE%E7%A4%BA%E9%94%99%E8%AF%AF)
     - [重写退出和输出](#%E9%87%8D%E5%86%99%E9%80%80%E5%87%BA%E5%92%8C%E8%BE%93%E5%87%BA)
     - [其他文档](#%E5%85%B6%E4%BB%96%E6%96%87%E6%A1%A3)
@@ -95,7 +91,7 @@ $ node split.js -s - --first a-b-c
 [ 'a' ]
 ```
 
-这是一个使用子命令并带有帮助描述的更完整的程序。在多命令程序中，每个命令（或命令的独立可执行文件）都有一个操作处理程序。
+这是一个使用子命令并带有帮助描述的更完整的程序。在多命令程序中，每个命令都有一个操作处理程序。
 
 示例代码：[string-util.js](./examples/string-util.js)
 
@@ -495,7 +491,7 @@ $ custom --list x,y,z
 
 ## 命令
 
-通过`.command()`或`.addCommand()`可以配置命令，有两种实现方式：为命令绑定处理函数，或者将命令单独写成一个可执行文件（详述见后文）。子命令支持嵌套（[示例代码](./examples/nestedCommands.js)）。
+通过`.command()`或`.addCommand()`可以配置命令，每个命令都通过绑定处理函数（`.action()`）来实现。子命令支持嵌套（[示例代码](./examples/nestedCommands.js)）。
 
 `.command()`的第一个参数为命令名称。命令参数可以跟在名称后面，也可以用`.argument()`单独指定。参数可为必选的（尖括号表示）、可选的（方括号表示）或变长参数（点号表示，如果使用，只能是最后一个参数）。
 
@@ -504,7 +500,7 @@ $ custom --list x,y,z
 例如:
 
 ```js
-// 通过绑定处理函数实现命令（这里的指令描述为放在`.command`中）
+// 通过绑定处理函数实现命令
 // 返回新生成的命令（即该子命令）以供继续配置
 program
   .command('clone <source> [destination]')
@@ -512,12 +508,6 @@ program
   .action((source, destination) => {
     console.log('clone command called');
   });
-
-// 通过独立的的可执行文件实现命令 (注意这里指令描述是作为`.command`的第二个参数)
-// 返回最顶层的命令以供继续添加子命令
-program
-  .command('start <service>', 'start named service')
-  .command('stop [service]', 'stop named service, or all if no name supplied');
 
 // 分别装配命令
 // 返回最顶层的命令以供继续添加子命令
@@ -529,7 +519,7 @@ program
 
 ### 命令参数
 
-如上所述，子命令的参数可以通过`.command()`指定。对于有独立可执行文件的子命令来说，参数只能以这种方法指定。而对其他子命令，参数也可用以下方法。
+如上所述，子命令的参数可以通过`.command()`指定。此外，参数也可用以下方法指定。
 
 在`Command`对象上使用`.argument()`来按次序指定命令参数。该方法接受参数名称和参数描述。参数可为必选的（尖括号表示，例如`<required>`）或可选的（方括号表示，例如`[optional]`）。
 
@@ -649,31 +639,6 @@ async function main() {
 
 使用命令时，所给的选项和命令参数会被验证是否有效。凡是有未知的选项，或缺少所需的命令参数，都会报错。
 如要允许使用未知的选项，可以调用`.allowUnknownOption()`。默认情况下，传入过多的参数并不报错，但也可以通过调用`.allowExcessArguments(false)`来启用过多参数的报错。
-
-### 独立的可执行（子）命令
-
-当`.command()`带有描述参数时，就意味着使用独立的可执行文件作为子命令。
-Commander 会尝试在入口脚本的目录中搜索名称组合为 `command-subcommand` 的文件，如以下示例中的 `pm-install` 或 `pm-search`。搜索包括尝试常见的文件扩展名，如`.js`。
-你可以使用 `executableFile` 配置选项指定自定义名称（和路径）。
-你可以使用 `.executableDir()` 为子命令指定自定义搜索目录。
-
-你可以在可执行文件里处理（子）命令的选项，而不必在顶层声明它们。
-
-示例代码：[pm](./examples/pm)
-
-```js
-program
-  .name('pm')
-  .version('0.1.0')
-  .command('install [name]', 'install one or more packages')
-  .command('search [query]', 'search with optional query')
-  .command('update', 'update installed packages', { executableFile: 'myUpdateSubCommand' })
-  .command('list', 'list packages installed', { isDefault: true });
-
-program.parse(process.argv);
-```
-
-如果该命令需要支持全局安装，请确保有对应的权限，例如`755`。
 
 ### 生命周期钩子
 
@@ -812,7 +777,7 @@ error: unknown option '--hepl'
 
 ### .name
 
-命令名称出现在帮助中，也用于定位独立的可执行子命令。
+命令名称出现在帮助中。
 
 你可以使用 `.name()` 或在 Command 构造函数中指定程序名称。对于 program ，Commander 会使用传递给 `.parse()` 的完整参数中的脚本名称。但是，脚本名称会根据程序的启动方式而有所不同，因此您可能希望明确指定它。
 
@@ -969,14 +934,6 @@ program
   });
 ```
 
-### TypeScript
-
-如果你使用 ts-node，并有`.ts`文件作为独立可执行文件，那么需要用 node 运行你的程序以使子命令能正确调用，例如：
-
-```sh
-node -r ts-node/register pm.ts
-```
-
 ### createCommand()
 
 使用这个工厂方法可以创建新命令，此时不需要使用`new`，如
@@ -987,21 +944,6 @@ const program = createCommand();
 ```
 
 `createCommand`同时也是`Command`对象的一个方法，可以创建一个新的命令（而非子命令），使用`.command()`创建子命令时内部会调用该方法，具体使用方式可参考 [custom-command-class.js](./examples/custom-command-class.js)。
-
-### Node 选项，如 --harmony
-
-要使用`--harmony`等选项有以下两种方式：
-
-- 在子命令脚本中加上`#!/usr/bin/env node --harmony`。注：Windows 系统不支持；
-- 调用时加上`--harmony`参数，例如`node --harmony examples/pm publish`。`--harmony`选项在开启子进程时仍会保留。
-
-### 调试子命令
-
-一个可执行的子命令会作为单独的子进程执行。
-
-如果使用 node inspector 的`node -inspect`等命令来[调试](https://nodejs.org/en/docs/guides/debugging-getting-started/)可执行命令，对于生成的子命令，inspector 端口会递增 1。
-
-如果想使用 VSCode 调试，则需要在`launch.json`配置文件里设置`"autoAttachChildProcesses": true`。
 
 ### 显示错误
 

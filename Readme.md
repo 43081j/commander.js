@@ -27,7 +27,6 @@ Read this in other languages: English | [简体中文](./Readme_zh-CN.md)
       - [More configuration](#more-configuration-1)
       - [Custom argument processing](#custom-argument-processing)
     - [Action handler](#action-handler)
-    - [Stand-alone executable (sub)commands](#stand-alone-executable-subcommands)
     - [Life cycle hooks](#life-cycle-hooks)
   - [Automated help](#automated-help)
     - [Custom help](#custom-help)
@@ -47,8 +46,6 @@ Read this in other languages: English | [简体中文](./Readme_zh-CN.md)
     - [Legacy options as properties](#legacy-options-as-properties)
     - [TypeScript](#typescript)
     - [createCommand()](#createcommand)
-    - [Node options such as `--harmony`](#node-options-such-as---harmony)
-    - [Debugging stand-alone executable subcommands](#debugging-stand-alone-executable-subcommands)
     - [npm run-script](#npm-run-script)
     - [Display error](#display-error)
     - [Override exit and output handling](#override-exit-and-output-handling)
@@ -98,7 +95,7 @@ $ node split.js -s - --first a-b-c
 [ 'a' ]
 ```
 
-Here is a more complete program using a subcommand and with descriptions for the help. In a multi-command program, you have an action handler for each command (or stand-alone executables for the commands).
+Here is a more complete program using a subcommand and with descriptions for the help. In a multi-command program, you have an action handler for each command.
 
 Example file: [string-util.js](./examples/string-util.js)
 
@@ -518,7 +515,7 @@ $ custom --list x,y,z
 
 ## Commands
 
-You can specify (sub)commands using `.command()` or `.addCommand()`. There are two ways these can be implemented: using an `.action()` handler attached to the command; or as a stand-alone executable file. (More detail about this later.)
+You can specify (sub)commands using `.command()` or `.addCommand()`. Each command is implemented using an `.action()` handler attached to the command.
 
 Subcommands may be nested. Example file: [nestedCommands.js](./examples/nestedCommands.js).
 
@@ -529,7 +526,7 @@ You can use `.addCommand()` to add an already configured subcommand to the progr
 For example:
 
 ```js
-// Command implemented using action handler (description is supplied separately to `.command`)
+// Command implemented using action handler.
 // Returns new command for configuring.
 program
   .command('clone <source> [destination]')
@@ -537,12 +534,6 @@ program
   .action((source, destination) => {
     console.log('clone command called');
   });
-
-// Command implemented using stand-alone executable file, indicated by adding description as second parameter to `.command`.
-// Returns `this` for adding more commands.
-program
-  .command('start <service>', 'start named service')
-  .command('stop [service]', 'stop named service, or all if no name supplied');
 
 // Command prepared separately.
 // Returns `this` for adding more commands.
@@ -562,8 +553,7 @@ For safety, `.addCommand()` does not automatically copy the inherited settings f
 
 ### Command-arguments
 
-For subcommands, you can specify the argument syntax in the call to `.command()` (as shown above). This
-is the only method usable for subcommands implemented using a stand-alone executable.
+For subcommands, you can specify the argument syntax in the call to `.command()` (as shown above).
 
 Alternatively, you can instead use the following method. To configure a command, you can use `.argument()` to specify each expected command-argument.
 You supply the argument name and an optional description. The argument may be `<required>` or `[optional]`.
@@ -692,31 +682,6 @@ async function main() {
 A command's options and arguments on the command line are validated when the command is used. Any unknown options, missing arguments, or excess arguments will be reported as an error. 
 
 You can suppress the unknown option check with `.allowUnknownOption()`. You can suppress the excess arguments check with `.allowExcessArguments()`.
-
-### Stand-alone executable (sub)commands
-
-When `.command()` is invoked with a description argument, this tells Commander that you're going to use stand-alone executables for subcommands.
-Commander will search the files in the directory of the entry script for a file with the name combination `command-subcommand` (like `pm-install` or `pm-search` in the example below). The search includes trying common file extensions, like `.js`.
-You may specify a custom name (and path) with the `executableFile` configuration option.
-You may specify a custom search directory for subcommands with `.executableDir()`.
-
-You handle the options for an executable (sub)command in the executable, and don't declare them at the top-level.
-
-Example file: [pm](./examples/pm)
-
-```js
-program
-  .name('pm')
-  .version('0.1.0')
-  .command('install [package-names...]', 'install one or more packages')
-  .command('search [query]', 'search with optional query')
-  .command('update', 'update installed packages', { executableFile: 'myUpdateSubCommand' })
-  .command('list', 'list packages installed', { isDefault: true });
-
-program.parse(process.argv);
-```
-
-If the program is designed to be installed globally, make sure the executables have proper modes, like `755`.
 
 ### Life cycle hooks
 
@@ -863,7 +828,7 @@ error: unknown option '--hepl'
 
 ### .name
 
-The command name appears in the help, and is also used for locating stand-alone executable subcommands.
+The command name appears in the help.
 
 You may specify the program name using `.name()` or in the `Command` constructor. For the program, Commander will
 fall back to using the script name from the full arguments passed into `.parse()`. However, the script name varies
@@ -1045,12 +1010,6 @@ For more, see the repo: [commander-js/extra-typings](https://github.com/commande
 import { Command } from '@commander-js/extra-typings';
 ```
 
-**ts-node:** If you use `ts-node` and stand-alone executable subcommands written as `.ts` files, you need to call your program through node to get the subcommands called correctly, e.g.:
-
-```sh
-node -r ts-node/register pm.ts
-```
-
 ### createCommand()
 
 This factory function creates a new command. It is exported and may be used instead of using `new`, like:
@@ -1063,22 +1022,6 @@ const program = createCommand();
 `createCommand()` is also a method of the `Command` object, and creates a new command rather than a subcommand. This gets used internally
 when creating subcommands using `.command()`, and you may override it to
 customise the new subcommand. Example file: [custom-command-class.js](./examples/custom-command-class.js).
-
-### Node options such as `--harmony`
-
-You can enable `--harmony` option in two ways:
-
-- Use `#! /usr/bin/env node --harmony` in the subcommands scripts. (Note: Windows does not support this pattern.)
-- Use the `--harmony` option when calling the command, like `node --harmony examples/pm publish`. The `--harmony` option will be preserved when spawning subcommand processes.
-
-### Debugging stand-alone executable subcommands
-
-An executable subcommand is launched as a separate child process.
-
-If you are using the node inspector for [debugging](https://nodejs.org/en/docs/guides/debugging-getting-started/) executable subcommands using `node --inspect` et al.,
-the inspector port is incremented by 1 for the spawned subcommand.
-
-If you are using VSCode to debug executable subcommands you need to set the `"autoAttachChildProcesses": true` flag in your `launch.json` configuration.
 
 ### npm run-script
 

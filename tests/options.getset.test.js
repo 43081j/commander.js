@@ -3,30 +3,21 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 describe('Command.getOptionValue() and .setOptionValue()', () => {
-  describe('storeOptionsAsProperties', () => {
-    const storeOptionsAsPropertiesList = [true, false];
-    for (const storeOptionsAsProperties of storeOptionsAsPropertiesList) {
-      test(`when storeOptionsAsProperties is ${storeOptionsAsProperties} and option specified on CLI then value returned by getOptionValue`, () => {
-        const program = new commander.Command();
-        program
-          .storeOptionsAsProperties(storeOptionsAsProperties)
-          .option('--cheese [type]', 'cheese type');
-        const cheeseType = 'blue';
-        program.parse(['node', 'test', '--cheese', cheeseType]);
-        assert.equal(program.getOptionValue('cheese'), cheeseType);
-      });
+  test('when option specified on CLI then value returned by getOptionValue', () => {
+    const program = new commander.Command();
+    program.option('--cheese [type]', 'cheese type');
+    const cheeseType = 'blue';
+    program.parse(['node', 'test', '--cheese', cheeseType]);
+    assert.equal(program.getOptionValue('cheese'), cheeseType);
+  });
 
-      test(`when storeOptionsAsProperties is ${storeOptionsAsProperties} and setOptionValue then value returned by opts`, () => {
-        const program = new commander.Command();
-        const cheeseType = 'blue';
-        // Note: opts() only returns declared options when options stored as properties
-        program
-          .storeOptionsAsProperties(storeOptionsAsProperties)
-          .option('--cheese [type]', 'cheese type')
-          .setOptionValue('cheese', cheeseType);
-        assert.equal(program.opts().cheese, cheeseType);
-      });
-    }
+  test('when setOptionValue then value returned by opts', () => {
+    const program = new commander.Command();
+    const cheeseType = 'blue';
+    program
+      .option('--cheese [type]', 'cheese type')
+      .setOptionValue('cheese', cheeseType);
+    assert.equal(program.opts().cheese, cheeseType);
   });
 
   test('when setOptionValueWithSource then value returned by opts', () => {

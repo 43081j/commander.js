@@ -430,13 +430,5 @@ describe('Command.parse()', () => {
       assert.equal(hookCalled, true);
       assert.deepEqual(subcommand.opts(), { green: true });
     });
-
-    test('when using storeOptionsAsProperties then throw on second parse', () => {
-      const program = new commander.Command().storeOptionsAsProperties();
-      program.parse();
-      assert.throws(() => {
-        program.parse();
-      });
-    });
   });
 });

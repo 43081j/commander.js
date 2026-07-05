@@ -98,16 +98,6 @@ describe('Command.copyInheritedSettings()', () => {
     assert.ok(cmd._exitCallback); // actually a function
   });
 
-  test('when copyInheritedSettings then copies storeOptionsAsProperties()', () => {
-    const source = new commander.Command();
-    const cmd = new commander.Command();
-
-    assert.ok(!cmd._storeOptionsAsProperties);
-    source.storeOptionsAsProperties();
-    cmd.copyInheritedSettings(source);
-    assert.ok(cmd._storeOptionsAsProperties);
-  });
-
   test('when copyInheritedSettings then copies combineFlagAndOptionalValue()', () => {
     const source = new commander.Command();
     const cmd = new commander.Command();

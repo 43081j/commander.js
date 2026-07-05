@@ -132,12 +132,6 @@ describe('Command methods that should return this for chaining', () => {
     assert.equal(result, program);
   });
 
-  test('when call .storeOptionsAsProperties() then returns this', () => {
-    const program = new Command();
-    const result = program.storeOptionsAsProperties();
-    assert.equal(result, program);
-  });
-
   test('when call .version() then returns this', () => {
     const program = new Command();
     const result = program.version('1.2.3');

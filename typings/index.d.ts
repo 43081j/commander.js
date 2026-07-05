@@ -706,18 +706,6 @@ export class Command {
   addOption(option: Option): this;
 
   /**
-   * Whether to store option values as properties on command object,
-   * or store separately (specify false). In both cases the option values can be accessed using .opts().
-   *
-   * @returns `this` command for chaining
-   */
-  storeOptionsAsProperties<T extends OptionValues>(): this & T;
-  storeOptionsAsProperties<T extends OptionValues>(
-    storeAsProperties: true,
-  ): this & T;
-  storeOptionsAsProperties(storeAsProperties?: boolean): this;
-
-  /**
    * Retrieve option value.
    */
   getOptionValue(key: string): any;

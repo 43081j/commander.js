@@ -13,7 +13,6 @@ class CommandWithTrace extends Command {
 }
 
 function inspectCommand(command) {
-  // The option value is stored as property on command because we called .storeOptionsAsProperties()
   console.log(`Called '${command.name()}'`);
   console.log(`args: ${command.args}`);
   console.log('opts: %o', command.opts());

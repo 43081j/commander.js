@@ -286,15 +286,6 @@ expectType<commander.Command>(
   program.addOption(new commander.Option('-s,--simple')),
 );
 
-// storeOptionsAsProperties
-expectType<commander.Command & commander.OptionValues>(
-  program.storeOptionsAsProperties(),
-);
-expectType<commander.Command & commander.OptionValues>(
-  program.storeOptionsAsProperties(true),
-);
-expectType<commander.Command>(program.storeOptionsAsProperties(false));
-
 // getOptionValue
 void program.getOptionValue('example');
 
